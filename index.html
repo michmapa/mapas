@@ -22,9 +22,9 @@ PICTURE: the working app itself; big numbers and progress bars carry each page
 COLOUR and TYPE: white ground, ink #14161a, deep teal #0b5d63 for progress, copper #b5622a for important dates; Libre Caslon for the big figures, Inter for the rest
 LAYOUT: one phone-width column, cards stacked, a fixed tab bar at the bottom
 */
-:root{color-scheme:light dark;--bg:#eef1f1;--card:#ffffff;--ink:#14161a;--muted:#5d656b;--rule:#dfe4e5;--accent:#0b5d63;--soft:#d7ebec;--event:#b5622a;--danger:#a3302a;--on-accent:#ffffff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1416;--card:#152024;--ink:#e8eeee;--muted:#93a3a6;--rule:#24343a;--accent:#3fb6bd;--soft:#163a3e;--event:#e59a62;--danger:#ef8a83;--on-accent:#0d1416}}
-:root[data-theme=dark]{--bg:#0d1416;--card:#152024;--ink:#e8eeee;--muted:#93a3a6;--rule:#24343a;--accent:#3fb6bd;--soft:#163a3e;--event:#e59a62;--danger:#ef8a83;--on-accent:#0d1416}
+:root{color-scheme:light dark;--bg:#eef1f1;--card:#ffffff;--ink:#14161a;--muted:#5d656b;--rule:#dfe4e5;--accent:#0b5d63;--soft:#d7ebec;--event:#b5622a;--bill:#6b5bb5;--danger:#a3302a;--on-accent:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1416;--card:#152024;--ink:#e8eeee;--muted:#93a3a6;--rule:#24343a;--accent:#3fb6bd;--soft:#163a3e;--event:#e59a62;--bill:#a99cf0;--danger:#ef8a83;--on-accent:#0d1416}}
+:root[data-theme=dark]{--bg:#0d1416;--card:#152024;--ink:#e8eeee;--muted:#93a3a6;--rule:#24343a;--accent:#3fb6bd;--soft:#163a3e;--event:#e59a62;--bill:#a99cf0;--danger:#ef8a83;--on-accent:#0d1416}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
 h1{margin:0;font:700 32px/1.05 "Libre Caslon Text",Georgia,serif;letter-spacing:-.01em}
 .sub{margin:0;color:var(--muted);font-size:14px}
-.sync{font-size:13px;color:var(--muted);white-space:nowrap}
+.sync{font-size:13px;color:var(--muted);text-align:right;max-width:40%}
 h2{margin:0;font-size:17px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -72,9 +72,9 @@ ul{list-style:none;margin:0;padding:0}
 .dot{flex:none;width:10px;height:10px;border-radius:50%}
 .x{flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--muted);font-size:20px;border-radius:8px}
 .x:hover{color:var(--danger)}
-.check{appearance:none;flex:none;width:22px;height:22px;border:2px solid var(--muted);border-radius:7px;margin:0;cursor:pointer;display:grid;place-content:center}
-.check:checked{background:var(--accent);border-color:var(--accent)}
-.check:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+input.check{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;padding:0;border:2px solid var(--muted);border-radius:7px;margin:0;cursor:pointer;display:grid;place-content:center}
+input.check:checked{background:var(--accent);border-color:var(--accent)}
+input.check:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .done .grow{color:var(--muted);text-decoration:line-through}
 .day-h{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 2px}
 .empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:15px}
@@ -96,6 +96,22 @@ ul{list-style:none;margin:0;padding:0}
 .tile .track{display:block;width:100%;margin-top:6px;height:8px}
 .tile .fill{display:block}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
+.mnav .mid{display:flex;flex-direction:column;align-items:center;text-align:center}
+.mnav .mid .go{width:auto;height:auto;min-height:28px;background:none;padding:0 4px;font-size:13px;white-space:nowrap}
+.wid{margin-top:12px;padding:0}
+.wid summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px;cursor:pointer;min-height:56px}
+.wid summary::-webkit-details-marker{display:none}
+.wid summary h2{flex:1}
+.chev{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.wid[open] .chev{transform:rotate(180deg)}
+.wbody{padding:0 16px 12px;margin-top:-6px}
+.gmini{padding:8px 0;font-size:15px}
+.gmini .track{margin-top:6px;height:8px}
+.go.custom{display:block;margin:14px auto 0}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw input{appearance:none;-webkit-appearance:none;width:36px;height:36px;padding:0;border-radius:50%;background:var(--c);border:0;margin:0;cursor:pointer}
+.sw input:checked{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.x:disabled{opacity:.3}
 .mrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);font-size:14px;min-height:40px;padding:0 6px;border-radius:8px;text-align:left}
 .mrow.on{background:var(--soft);font-weight:600}
 .mbar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
@@ -105,6 +121,11 @@ ul{list-style:none;margin:0;padding:0}
 @media (max-width:380px){.pie-wrap{grid-template-columns:1fr;justify-items:center}.legend{width:100%}}
 .kind{flex:none;font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .kind.e{background:rgba(181,98,42,.16);color:var(--event)}
+.kind.b{background:rgba(107,91,181,.15);color:var(--bill)}
+.dots i.b{background:var(--bill)}
+.week{display:flex;gap:3px;flex:none}
+.week i{width:8px;height:8px;border-radius:2px;background:var(--soft)}
+.week i.on{background:var(--accent)}
 .kind.t{background:var(--soft);color:var(--accent)}
 /* calendar */
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -152,7 +173,7 @@ ul{list-style:none;margin:0;padding:0}
     </div>
     <div id="m-exp">
       <div class="card">
-        <h2>Add an expense</h2>
+        <h2>Add an Expense</h2>
         <form class="add" id="f-exp" style="margin-top:10px">
           <input name="amount" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount" required>
           <select name="cat" aria-label="Category" id="catSel"></select>
@@ -160,13 +181,14 @@ ul{list-style:none;margin:0;padding:0}
           <input name="date" type="date" aria-label="Date">
           <button class="btn full" type="submit">Add expense</button>
         </form>
+        <button type="button" class="go" data-act="cats">Manage categories</button>
       </div>
       <div id="exp"></div>
     </div>
     <div id="m-sav" hidden>
       <div id="sav"></div>
       <div class="card">
-        <h2>New savings goal</h2>
+        <h2>New Savings Goal</h2>
         <form class="add" id="f-goal" style="margin-top:10px">
           <input name="name" placeholder="Goal, e.g. Grad trip" aria-label="Goal name" required maxlength="50">
           <input name="target" inputmode="decimal" placeholder="Target ($)" aria-label="Target amount" required>
@@ -193,11 +215,7 @@ ul{list-style:none;margin:0;padding:0}
   <!-- CALENDAR -->
   <section id="v-cal" hidden>
     <div class="card">
-      <div class="mnav">
-        <button type="button" data-act="cprev" aria-label="Previous month">‹</button>
-        <h2 id="c-title"></h2>
-        <button type="button" data-act="cnext" aria-label="Next month">›</button>
-      </div>
+      <div id="c-nav"></div>
       <div class="grid" id="grid"></div>
     </div>
     <div class="card">
@@ -248,13 +266,15 @@ const monthName = ym => parse(ym + '-01').toLocaleDateString('en-SG', {month:'lo
 const shiftMonth = (ym, k) => { const d = parse(ym + '-01'); d.setMonth(d.getMonth()+k); return iso(d).slice(0,7); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const num = v => Math.round(parseFloat(String(v).replace(/[$,\s]/g,'')) * 100) / 100;
-const CATS = {Food:'#0b8f86', Transport:'#3d8fd1', Shopping:'#c06a2b', Bills:'#6b5bb5', Fun:'#c2417a', Travel:'#2f9e62', Health:'#b8932a', Others:'#7b858a'};
+const BASE_CATS = {Food:'#0b8f86', Transport:'#3d8fd1', Shopping:'#c06a2b', Bills:'#6b5bb5', Fun:'#c2417a', Travel:'#2f9e62', Health:'#b8932a', Others:'#7b858a'};
+const SWATCHES = ['#0b8f86','#3d8fd1','#c06a2b','#6b5bb5','#c2417a','#2f9e62','#b8932a','#d94f3d','#4a6fa5','#8a5a44','#5f8f2f','#a0527d'];
+const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#7b858a';
 
 /* ========== 2. DATA (saved to your account, or this device as a fallback) ========== */
-const NAMES = ['expenses','goals','tasks','events','settings'];
+const NAMES = ['expenses','goals','tasks','events','settings','habits','bills'];
 const S = Object.fromEntries(NAMES.map(n => [n, []]));
 const LKEY = 'mapas-app-v1';
-let mode = 'local', refs = {};
+let mode = 'local', refs = {}, ready = true; // ready = all saved data has loaded
 
 function loadLocal(){ try { const r = JSON.parse(localStorage.getItem(LKEY) || '{}'); NAMES.forEach(n => { if (Array.isArray(r[n])) S[n] = r[n]; }); } catch {} }
 function saveLocal(){ if (mode !== 'local') return; try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch {} }
@@ -283,7 +303,7 @@ async function connect(){
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
     const me = db && user ? await user.id() : null;
     if (!me) { setSync('Saved on this device'); return; }
-    mode = 'db';
+    mode = 'db'; ready = false;
     NAMES.forEach(n => { refs[n] = db.collection('data/users/' + me + '/lists/' + n); S[n] = []; });
     setSync('Loading…'); render();
     const seen = new Set();
@@ -291,7 +311,7 @@ async function connect(){
     NAMES.forEach(n => refs[n].onSnapshot(snap => {
       S[n] = snap.docs.map(d => ({...d.data(), id: d.id}));
       seen.add(n);
-      if (seen.size === NAMES.length) { clearTimeout(timer); setSync('Synced'); }
+      if (seen.size === NAMES.length) { clearTimeout(timer); setSync('Synced'); ready = true; }
       render();
     }, () => { clearTimeout(timer); setSync('Sync problem'); }));
   } catch { mode = 'local'; setSync('Saved on this device'); }
@@ -299,12 +319,65 @@ async function connect(){
 
 /* ========== 3. UI STATE ========== */
 let view = 'home', mtab = 'exp', month = today().slice(0,7), calMonth = month, selDay = today(), tf = 'today', sheetSave = null;
-const budget = () => (S.settings.find(x => x.id === 'main') || {}).budget || 0;
+const setts = () => S.settings.find(x => x.id === 'main') || {id:'main'};
+const saveSet = patch => put('settings', {...setts(), ...patch, id:'main'});
+const budget = () => setts().budget || 0;
+const customCats = () => Array.isArray(setts().cats) ? setts().cats : [];
+const allCats = () => ({...BASE_CATS, ...Object.fromEntries(customCats().map(c => [c.name, okColor(c.color)]))});
+const catColor = n => allCats()[n] || '#7b858a';
+// Month header with arrows, plus a "back to this month" link when you've moved away
+const monthNav = (ym, prev, next, nowAct, isNow, label) => `<div class="mnav"><button type="button" data-act="${prev}" aria-label="Previous month">‹</button>
+  <div class="mid"><h2>${esc(label || monthName(ym))}</h2>${isNow ? '' : `<button type="button" class="go" data-act="${nowAct}">Back to ${nowAct === 'cnow' ? 'today' : 'this month'}</button>`}</div>
+  <button type="button" data-act="${next}" aria-label="Next month">›</button></div>`;
 const eventsOn = d => S.events.filter(e => e.date === d || (e.yearly && e.date.slice(5) === d.slice(5) && e.date <= d));
 const tasksOn = d => S.tasks.filter(t => t.due === d);
 const todaySet = () => { const t = today(); return S.tasks.filter(x => x.done ? x.doneOn === t : (x.due && x.due <= t)); };
 const monthExp = ym => S.expenses.filter(e => e.date.slice(0,7) === ym);
 const sum = a => a.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+// ----- Recurring bills -----
+const dim = ym => { const [y,m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const billDay = (b, ym) => ym + '-' + String(Math.min(b.day, dim(ym))).padStart(2,'0');   // e.g. the 31st becomes the 30th in short months
+const billsOn = d => S.bills.filter(b => d.slice(0,7) >= b.from && billDay(b, d.slice(0,7)) === d);
+const nextBill = b => { const t = today(), d = billDay(b, t.slice(0,7)); return d >= t ? d : billDay(b, shiftMonth(t.slice(0,7), 1)); };
+const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({1:'st', 2:'nd', 3:'rd'}[n % 10] || 'th'));
+let billing = false;
+// When a bill's day arrives, add it to Expenses once for that month
+function ensureBills(){
+  if (!ready || billing) return; billing = true;
+  const t = today(), cur = t.slice(0,7);
+  S.bills.forEach(b => {
+    const added = new Set(b.added || []); let ym = b.from, changed = false, guard = 0;
+    while (ym <= cur && guard++ < 36){
+      const due = billDay(b, ym);
+      if (due <= t && !added.has(ym)){
+        const id = 'bill-' + b.id + '-' + ym;
+        if (!S.expenses.some(x => x.id === id)) put('expenses', {id, amount: b.amount, cat: b.cat, note: b.name, date: due, bill: b.id});
+        added.add(ym); changed = true;
+      }
+      ym = shiftMonth(ym, 1);
+    }
+    if (changed) put('bills', {...b, added: [...added].slice(-36)});
+  });
+  billing = false;
+}
+// ----- Habits -----
+const habitDays = hb => new Set(hb.days || []);
+function streak(hb){
+  const ds = habitDays(hb), d = new Date(); let n = 0;
+  if (!ds.has(iso(d))) d.setDate(d.getDate()-1);          // today not done yet? count from yesterday
+  while (ds.has(iso(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function habitRow(hb){
+  const ds = habitDays(hb), t = today(), on = ds.has(t), s = streak(hb), wk = [];
+  for (let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate()-i); wk.push(ds.has(iso(d))); }
+  return `<li class="item">
+    <input type="checkbox" class="check" data-hid="${esc(hb.id)}" ${on ? 'checked' : ''} aria-label="Done today: ${esc(hb.name)}">
+    <span class="grow">${esc(hb.name)}<br><span class="tag">${s ? s + '-day streak' : 'No streak yet'}</span></span>
+    <span class="week" aria-label="Last 7 days">${wk.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>
+    <button type="button" class="x" data-act="del" data-n="habits" data-id="${esc(hb.id)}" aria-label="Delete ${esc(hb.name)}">×</button></li>`;
+}
 
 function upcoming(n){
   const out = [], d = new Date();
@@ -312,6 +385,7 @@ function upcoming(n){
     const s = iso(d);
     eventsOn(s).forEach(e => out.push({s, k:'e', title:e.title}));
     S.tasks.filter(t => !t.done && t.due === s).forEach(t => out.push({s, k:'t', title:t.text}));
+    if (i < 31) billsOn(s).forEach(b => out.push({s, k:'b', title: b.name + ' · ' + money(b.amount)}));
     d.setDate(d.getDate()+1);
   }
   return out.slice(0, n);
@@ -350,17 +424,107 @@ function renderHome(){
       b ? (spent > b ? 'Over by ' + money(spent-b) : money(b-spent).replace(/\.\d\d$/,'') + ' left this month') : 'This month', b ? spent/b*100 : null, spent > b)}
     ${tile('savings','','<path d="M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5s2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/>','Savings', money(saved).replace(/\.\d\d$/,''),
       target ? `${Math.round(saved/target*100)}% of ${money(target).replace(/\.\d\d$/,'')}` : 'No goals yet', target ? saved/target*100 : null)}
-    ${tile('tab','cal','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','Calendar', nxt ? esc(rel(nxt.s)) : '—',
+    ${tile('tab','cal','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','Calendar', nxt ? esc(['Today','Tomorrow'].includes(rel(nxt.s)) ? rel(nxt.s) : fmt(nxt.s)) : '—',
       nxt ? esc(nxt.title) : 'Nothing coming up', null)}
-  </div>`;
+  </div>` + homeOrder().filter(k => !hiddenW().has(k)).map(k => widget(k)).join('')
+    + `<button type="button" class="go custom" data-act="homeedit">Customise Home</button>`;
+}
+
+// ----- Home widgets: each is a collapsible card you can show, hide and reorder -----
+const W = {todo: "Today's To-Dos", habits: 'Daily Habits', spend: "Today's Expenses", up: 'Coming Up', bills: 'Upcoming Bills', goals: 'Savings Goals'};
+const homeOrder = () => { const o = (setts().order || []).filter(k => W[k]); Object.keys(W).forEach(k => { if (!o.includes(k)) o.push(k); }); return o; };
+const hiddenW = () => new Set(setts().hidden || []);
+const closedW = () => new Set(setts().closed || []);
+function widget(k){
+  const t = today();
+  let summary = '', body = '';
+  if (k === 'todo') {
+    const ts = todaySet().sort((a,b) => (a.done - b.done) || (a.due||'').localeCompare(b.due||''));
+    summary = `${ts.filter(x => x.done).length}/${ts.length} done`;
+    body = ts.length ? `<ul>${ts.map(taskRow).join('')}</ul>` : '<p class="muted">Nothing due today.</p>';
+    body += '<button type="button" class="go" data-act="tab" data-v="tasks">Add or see all to-dos →</button>';
+  }
+  if (k === 'habits') {
+    const hs = S.habits, dn = hs.filter(x => habitDays(x).has(t)).length;
+    summary = hs.length ? `${dn}/${hs.length} today` : '';
+    body = hs.length ? `<ul>${hs.map(habitRow).join('')}</ul>` : '<p class="muted">Track daily habits like gym, drinking water or reading, and build streaks.</p>';
+    body += '<button type="button" class="go" data-act="habitadd">+ Add a Habit</button>';
+  }
+  if (k === 'bills') {
+    const bs = S.bills.slice().sort((a,b) => nextBill(a).localeCompare(nextBill(b)));
+    summary = bs.length ? money(sum(bs)) + '/mo' : '';
+    body = bs.length ? `<ul>${bs.map(b => `<li class="item"><span class="dot" style="background:${catColor(b.cat)}"></span><span class="grow">${esc(b.name)}<br><span class="tag">${esc(rel(nextBill(b)))}</span></span><span class="amt">${money(b.amount)}</span></li>`).join('')}</ul>`
+      : '<p class="muted">No recurring bills yet.</p>';
+    body += '<button type="button" class="go" data-act="billtab">Manage bills →</button>';
+  }
+  if (k === 'spend') {
+    const ex = S.expenses.filter(e => e.date === t);
+    summary = money(sum(ex));
+    body = ex.length ? `<ul>${ex.map(e => `<li class="item"><span class="dot" style="background:${catColor(e.cat)}"></span><span class="grow">${esc(e.note || e.cat)}${e.note ? `<br><span class="tag">${esc(e.cat)}</span>` : ''}</span><span class="amt">${money(e.amount)}</span></li>`).join('')}</ul>`
+      : '<p class="muted">No spending yet today.</p>';
+    body += '<button type="button" class="go" data-act="tab" data-v="money">Add an expense →</button>';
+  }
+  if (k === 'up') {
+    const up = upcoming(5);
+    summary = up.length ? `${up.length} item${up.length > 1 ? 's' : ''}` : '';
+    body = up.length ? `<ul>${up.map(u => `<li class="item"><span class="kind ${u.k}">${({e:'Date', t:'To-do', b:'Bill'})[u.k]}</span><span class="grow">${esc(u.title)}</span><span class="tag">${esc(rel(u.s))}</span></li>`).join('')}</ul>`
+      : '<p class="muted">Nothing scheduled.</p>';
+    body += '<button type="button" class="go" data-act="tab" data-v="cal">Open calendar →</button>';
+  }
+  if (k === 'goals') {
+    summary = S.goals.length ? `${S.goals.length} goal${S.goals.length > 1 ? 's' : ''}` : '';
+    body = S.goals.length ? S.goals.map(g => { const p = g.target ? Math.round(g.saved/g.target*100) : 0;
+      return `<div class="gmini"><div class="row"><span class="grow">${esc(g.name)}</span><span class="tag">${money(g.saved).replace(/\.\d\d$/,'')} · ${p}%</span></div>${bar(p)}</div>`; }).join('')
+      : '<p class="muted">No savings goals yet.</p>';
+    body += '<button type="button" class="go" data-act="savings">Open savings →</button>';
+  }
+  return `<details class="card wid" data-w="${k}" ${closedW().has(k) ? '' : 'open'}>
+    <summary><h2>${W[k]}</h2><span class="tag">${summary}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="wbody">${body}</div></details>`;
+}
+// Remember which widgets you collapse
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details.wid')) return;
+  const c = closedW(), k = d.dataset.w, was = c.has(k);
+  if (d.open) c.delete(k); else c.add(k);
+  if (was !== c.has(k)) saveSet({closed: [...c]});
+}, true);
+
+function openHomeSheet(){
+  let order = homeOrder(); const hid = hiddenW();
+  const grab = () => $('#s-body').querySelectorAll('input[data-k]').forEach(c => c.checked ? hid.delete(c.dataset.k) : hid.add(c.dataset.k));
+  const draw = () => { $('#s-body').innerHTML = '<p class="muted" style="margin:0">Tick what to show under the squares, and use the arrows to reorder.</p>' + order.map((k,i) => `<div class="item">
+      <label class="inline grow"><input type="checkbox" data-k="${k}" ${hid.has(k) ? '' : 'checked'}> ${W[k]}</label>
+      <button type="button" class="x" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move ${W[k]} up">↑</button>
+      <button type="button" class="x" data-mv="${i}" data-d="1" ${i < order.length-1 ? '' : 'disabled'} aria-label="Move ${W[k]} down">↓</button></div>`).join(''); };
+  openSheet('Customise Home', '', () => { grab(); saveSet({order, hidden: [...hid]}); });
+  draw();
+  $('#s-body').onclick = e => { const b = e.target.closest('[data-mv]'); if (!b) return; grab();
+    const i = +b.dataset.mv, j = i + +b.dataset.d; [order[i], order[j]] = [order[j], order[i]]; draw(); };
+}
+
+function openCats(fromSelect){
+  const draw = () => { const cs = customCats();
+    $('#s-body').innerHTML = `<input name="name" placeholder="New category, e.g. Gym" aria-label="Category name" maxlength="20">
+      <div class="sw" role="radiogroup" aria-label="Colour">${SWATCHES.map((c,i) => `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Colour ${i+1}" ${i === 0 ? 'checked' : ''}>`).join('')}</div>
+      ${cs.length ? `<p class="muted" style="margin:0">Your own categories</p><ul>${cs.map(c => `<li class="item"><span class="dot" style="background:${okColor(c.color)}"></span><span class="grow">${esc(c.name)}</span>
+        <button type="button" class="x" data-delcat="${esc(c.name)}" aria-label="Delete ${esc(c.name)}">×</button></li>`).join('')}</ul>` : ''}`; };
+  openSheet('Categories', '', f => {
+    const name = (f.get('name') || '').trim(); if (!name) return;
+    if (name === '__new' || Object.keys(allCats()).some(n => n.toLowerCase() === name.toLowerCase())) { toast('That category already exists'); return false; }
+    saveSet({cats: [...customCats(), {name, color: f.get('color')}]}); fillCats(name); toast(`Added ${name}`);
+  });
+  draw();
+  $('#s-body').onclick = e => { const b = e.target.closest('[data-delcat]'); if (!b) return;
+    saveSet({cats: customCats().filter(c => c.name !== b.dataset.delcat)}); draw(); toast('Removed. Past expenses keep their label.'); };
 }
 
 // Donut chart: each slice is a circle stroke whose dash length = its % (circumference is 100)
 function pie(parts, total){
   let start = 0;
   const slices = parts.map(([c,v]) => {
-    const p = v/total*100, s = `<circle r="15.915" cx="21" cy="21" fill="none" stroke="${CATS[c]}" stroke-width="7"
-      stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25 - start}"><title>${c}: ${Math.round(p)}%</title></circle>`;
+    const p = v/total*100, s = `<circle r="15.915" cx="21" cy="21" fill="none" stroke="${catColor(c)}" stroke-width="7"
+      stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25 - start}"><title>${esc(c)}: ${Math.round(p)}%</title></circle>`;
     start += p; return s;
   }).join('');
   return `<svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Spending by category">${slices}
@@ -369,27 +533,35 @@ function pie(parts, total){
 
 function renderMoney(){
   const list = monthExp(month), spent = sum(list), b = budget();
-  const byCat = Object.keys(CATS).map(c => [c, sum(list.filter(e => e.cat === c))]).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
+  const byCat = [...new Set(list.map(e => e.cat))].map(c => [c, sum(list.filter(e => e.cat === c))]).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
   const days = [...new Set(list.map(e => e.date))].sort().reverse();
   $('#exp').innerHTML = `
   <div class="card">
-    <div class="mnav"><button type="button" data-act="mprev" aria-label="Previous month">‹</button><h2>${esc(monthName(month))}</h2><button type="button" data-act="mnext" aria-label="Next month">›</button></div>
+    ${monthNav(month, 'mprev', 'mnext', 'mnow', month === today().slice(0,7))}
     <div class="row"><span class="muted" style="margin:0">Total spent</span><span class="big">${money(spent)}</span></div>
     ${b ? bar(spent/b*100, spent > b) + `<p class="muted">${spent > b ? 'Over budget by ' + money(spent-b) : money(b-spent) + ' left of ' + money(b) + ' budget'}</p>` : ''}
     <button class="go" data-act="budget">${b ? 'Change monthly budget' : 'Set a monthly budget'}</button>
   </div>
-  ${byCat.length ? `<div class="card"><h2>Where your money went</h2><div class="pie-wrap">${pie(byCat, spent)}
-    <ul class="legend">${byCat.map(([c,v]) => `<li><span class="dot" style="background:${CATS[c]}"></span><span class="grow">${c}</span><span class="tag">${Math.round(v/spent*100)}%</span><span class="amt">${money(v)}</span></li>`).join('')}</ul></div>
-    <p class="muted">Biggest: ${byCat[0][0]}, ${Math.round(byCat[0][1]/spent*100)}% of this month's spending</p></div>` : ''}
-  <div class="card"><h2>Month by month</h2>
+  ${byCat.length ? `<div class="card"><h2>Where Your Money Went</h2><div class="pie-wrap">${pie(byCat, spent)}
+    <ul class="legend">${byCat.map(([c,v]) => `<li><span class="dot" style="background:${catColor(c)}"></span><span class="grow">${esc(c)}</span><span class="tag">${Math.round(v/spent*100)}%</span><span class="amt">${money(v)}</span></li>`).join('')}</ul></div>
+    <p class="muted">Biggest: ${esc(byCat[0][0])}, ${Math.round(byCat[0][1]/spent*100)}% of this month's spending</p></div>`
+    : `<div class="card"><h2>Where Your Money Went</h2><div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" aria-hidden="true"><circle r="15.915" cx="21" cy="21" fill="none" stroke="var(--soft)" stroke-width="7"/>
+      <text x="21" y="22.5" text-anchor="middle" class="pie-t">No data</text></svg><p class="muted">Your pie chart appears here once you add an expense for ${esc(monthName(month))}.</p></div></div>`}
+  <div class="card"><div class="row"><h2>Recurring Bills</h2>${S.bills.length ? `<span class="tag">${money(sum(S.bills))} a month</span>` : ''}</div>
+    ${S.bills.length ? `<ul style="margin-top:6px">${S.bills.map(b => `<li class="item"><span class="dot" style="background:${catColor(b.cat)}"></span>
+      <span class="grow">${esc(b.name)}<br><span class="tag">Every month on the ${ord(b.day)} · ${esc(b.cat)}</span></span><span class="amt">${money(b.amount)}</span>
+      <button type="button" class="x" data-act="del" data-n="bills" data-id="${esc(b.id)}" aria-label="Delete bill ${esc(b.name)}">×</button></li>`).join('')}</ul>`
+      : '<p class="muted">Add bills like your phone plan or subscriptions. They are added to Expenses automatically each month and shown on your Calendar.</p>'}
+    <button type="button" class="go" data-act="billadd" id="bills-card">+ Add a Recurring Bill</button></div>
+  <div class="card"><h2>Month by Month</h2>
     ${(() => { const ms = [5,4,3,2,1,0].map(k => shiftMonth(month, -k)), vals = ms.map(m => sum(monthExp(m))), max = Math.max(...vals, 1);
       return ms.map((m,i) => `<button type="button" class="mrow ${m === month ? 'on' : ''}" data-act="pick" data-m="${m}"><span>${esc(parse(m + '-01').toLocaleDateString('en-SG', {month:'short', year:'2-digit'}))}</span>
         <span class="mbar"><i style="width:${vals[i]/max*100}%"></i></span><span class="amt">${money(vals[i])}</span></button>`).join(''); })()}
     <p class="muted">Tap a month to see its details</p></div>
   <div class="card"><h2>Expenses</h2>
     ${days.length ? days.map(d => `<p class="day-h">${esc(fmt(d, {weekday:'long', day:'numeric', month:'short'}))}</p><ul>${
-      list.filter(e => e.date === d).map(e => `<li class="item"><span class="dot" style="background:${CATS[e.cat] || CATS.Others}"></span>
-        <span class="grow">${esc(e.note || e.cat)}<br><span class="tag">${esc(e.cat)}</span></span><span class="amt">${money(e.amount)}</span>
+      list.filter(e => e.date === d).map(e => `<li class="item"><span class="dot" style="background:${catColor(e.cat)}"></span>
+        <span class="grow">${esc(e.note || e.cat)}${e.note ? `<br><span class="tag">${esc(e.cat)}</span>` : ''}</span><span class="amt">${money(e.amount)}</span>
         <button type="button" class="x" data-act="del" data-n="expenses" data-id="${esc(e.id)}" aria-label="Delete expense">×</button></li>`).join('')}</ul>`).join('')
       : '<p class="empty">No expenses this month.</p>'}
   </div>`;
@@ -399,7 +571,7 @@ function renderMoney(){
   const sm = savedIn(month);
   $('#sav').innerHTML = `
   <div class="card">
-    <div class="mnav"><button type="button" data-act="mprev" aria-label="Previous month">‹</button><h2>${esc(monthName(month))}</h2><button type="button" data-act="mnext" aria-label="Next month">›</button></div>
+    ${monthNav(month, 'mprev', 'mnext', 'mnow', month === today().slice(0,7))}
     <div class="row"><span class="muted" style="margin:0">Saved this month</span><span class="big">${sm < 0 ? '−' : ''}${money(Math.abs(sm))}</span></div>
     <p class="muted">Spent ${money(spent)} this month · ${money(saved)} saved in total</p></div>
   ${S.goals.length ? S.goals.map(g => { const p = g.target ? Math.round(g.saved/g.target*100) : 0; return `
@@ -426,23 +598,29 @@ function renderTasks(){
 }
 
 function renderCal(){
-  $('#c-title').textContent = monthName(calMonth);
+  $('#c-nav').innerHTML = monthNav(calMonth, 'cprev', 'cnext', 'cnow', calMonth === today().slice(0,7) && selDay === today());
   const first = parse(calMonth + '-01'), pad = (first.getDay()+6) % 7, n = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate(), t = today();
   let h = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => `<span class="wd">${w}</span>`).join('') + '<span></span>'.repeat(pad);
   for (let i = 1; i <= n; i++){
-    const d = calMonth + '-' + String(i).padStart(2,'0'), e = eventsOn(d).length, k = tasksOn(d).filter(x => !x.done).length;
-    h += `<button type="button" class="cell ${d === t ? 'today' : ''} ${d === selDay ? 'sel' : ''}" data-act="day" data-d="${d}" aria-label="${esc(fmt(d, {day:'numeric', month:'long'}))}${e ? ', ' + e + ' important' : ''}${k ? ', ' + k + ' to-do' : ''}">
-      ${i}<span class="dots">${e ? '<i class="e"></i>' : ''}${k ? '<i></i>' : ''}</span></button>`;
+    const d = calMonth + '-' + String(i).padStart(2,'0'), e = eventsOn(d).length, k = tasksOn(d).filter(x => !x.done).length, bl = billsOn(d).length;
+    h += `<button type="button" class="cell ${d === t ? 'today' : ''} ${d === selDay ? 'sel' : ''}" data-act="day" data-d="${d}" aria-label="${esc(fmt(d, {day:'numeric', month:'long'}))}${e ? ', ' + e + ' important' : ''}${k ? ', ' + k + ' to-do' : ''}${bl ? ', ' + bl + ' bill' : ''}">
+      ${i}<span class="dots">${e ? '<i class="e"></i>' : ''}${k ? '<i></i>' : ''}${bl ? '<i class="b"></i>' : ''}</span></button>`;
   }
   $('#grid').innerHTML = h;
   $('#d-title').textContent = fmt(selDay, {weekday:'long', day:'numeric', month:'long'});
   const ev = eventsOn(selDay), tk = tasksOn(selDay);
   $('#d-list').innerHTML = (ev.map(e => `<li class="item"><span class="kind e">${e.yearly ? 'Yearly' : 'Date'}</span><span class="grow">${esc(e.title)}</span>
       <button type="button" class="x" data-act="del" data-n="events" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">×</button></li>`).join('')
+    + billsOn(selDay).map(b => `<li class="item"><span class="kind b">Bill</span><span class="grow">${esc(b.name)}</span><span class="amt">${money(b.amount)}</span></li>`).join('')
     + tk.map(taskRow).join('')) || '<li class="empty">Nothing on this day.</li>';
 }
 
-function render(){ renderHome(); renderMoney(); renderTasks(); renderCal(); }
+function fillCats(pick){
+  const sel = $('#catSel'), cur = pick || sel.value || 'Food', names = Object.keys(allCats());
+  sel.innerHTML = names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new">+ New category…</option>';
+  sel.value = names.includes(cur) ? cur : 'Food';
+}
+function render(){ ensureBills(); fillCats(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
 
 /* ========== 5. ACTIONS ========== */
 function show(v){
@@ -457,10 +635,10 @@ function setMtab(v){
 }
 
 function openSheet(title, body, onSave){
-  $('#s-title').textContent = title; $('#s-body').innerHTML = body; sheetSave = onSave;
+  $('#s-title').textContent = title; $('#s-body').innerHTML = body; $('#s-body').onclick = null; sheetSave = onSave;
   $('#sheet').hidden = false; setTimeout(() => $('#s-body input')?.focus(), 50);
 }
-const closeSheet = () => { $('#sheet').hidden = true; sheetSave = null; };
+const closeSheet = () => { $('#sheet').hidden = true; sheetSave = null; if ($('#catSel').value === '__new') fillCats('Food'); };
 $('#s-cancel').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 $('#f-sheet').addEventListener('submit', e => { e.preventDefault(); if (sheetSave && sheetSave(new FormData(e.target)) !== false) closeSheet(); });
@@ -473,12 +651,32 @@ document.addEventListener('click', e => {
   if (a === 'mtab') setMtab(el.dataset.v);
   if (a === 'mprev' || a === 'mnext') { month = shiftMonth(month, a === 'mprev' ? -1 : 1); render(); }
   if (a === 'cprev' || a === 'cnext') { calMonth = shiftMonth(calMonth, a === 'cprev' ? -1 : 1); render(); }
+  if (a === 'mnow') { month = today().slice(0,7); render(); }
+  if (a === 'cnow') { calMonth = today().slice(0,7); selDay = today(); render(); }
+  if (a === 'cats') openCats();
+  if (a === 'billtab') { setMtab('exp'); show('money'); setTimeout(() => $('#bills-card')?.scrollIntoView({block:'center'}), 50); }
+  if (a === 'habitadd') openSheet('New Habit', '<input name="n" placeholder="e.g. Gym, 2L of water, Read 20 min" aria-label="Habit name" maxlength="40">', f => {
+    const name = (f.get('n') || '').trim(); if (!name) return false; put('habits', {id: uid(), name, days: []});
+  });
+  if (a === 'billadd') {
+    const opts = Object.keys(allCats()).map(c => `<option value="${esc(c)}" ${c === 'Bills' ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    openSheet('New Recurring Bill', `<input name="n" placeholder="e.g. Phone plan, Spotify" aria-label="Bill name" maxlength="40">
+      <div class="row" style="gap:8px"><input name="v" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount"><select name="c" aria-label="Category">${opts}</select></div>
+      <label class="muted" style="margin:0">Day of the month it's charged<input name="d" type="number" min="1" max="31" inputmode="numeric" value="1" style="margin-top:6px" aria-label="Day of month"></label>
+      <p class="muted" style="margin:0">If that day has already passed this month, this month's bill is added now.</p>`, f => {
+      const name = (f.get('n') || '').trim(), v = num(f.get('v')), d = Math.round(Number(f.get('d')));
+      if (!name || !(v > 0) || !(d >= 1 && d <= 31)) { toast('Fill in a name, an amount and a day from 1 to 31'); return false; }
+      put('bills', {id: uid(), name, amount: v, cat: f.get('c'), day: d, from: today().slice(0,7), added: []});
+      toast(`${name} will be added on the ${ord(d)} of each month`);
+    });
+  }
+  if (a === 'homeedit') openHomeSheet();
   if (a === 'pick') { month = el.dataset.m; render(); }
   if (a === 'day') { selDay = el.dataset.d; render(); }
   if (a === 'tf') { tf = el.dataset.v; render(); }
   if (a === 'del') del(el.dataset.n, el.dataset.id);
-  if (a === 'budget') openSheet('Monthly budget', `<input name="b" inputmode="decimal" placeholder="e.g. 1200" aria-label="Monthly budget" value="${budget() || ''}">`, f => {
-    const v = num(f.get('b')); if (!(v >= 0)) return false; put('settings', {id:'main', budget:v});
+  if (a === 'budget') openSheet('Monthly Budget', `<input name="b" inputmode="decimal" placeholder="e.g. 1200" aria-label="Monthly budget" value="${budget() || ''}">`, f => {
+    const v = num(f.get('b')); if (!(v >= 0)) return false; saveSet({budget:v});
   });
   if (a === 'goal') {
     const g = S.goals.find(x => x.id === el.dataset.id), dir = Number(el.dataset.dir);
@@ -494,6 +692,11 @@ document.addEventListener('click', e => {
 // Ticking a to-do (works on Home, To-Do and Calendar)
 document.addEventListener('change', e => {
   if (!e.target.classList.contains('check')) return;
+  if (e.target.dataset.hid) {             // ticking a habit for today
+    const hb = S.habits.find(x => x.id === e.target.dataset.hid); if (!hb) return;
+    const ds = habitDays(hb), t = today(); e.target.checked ? ds.add(t) : ds.delete(t);
+    put('habits', {...hb, days: [...ds].sort().slice(-400)}); return;
+  }
   const t = S.tasks.find(x => x.id === e.target.dataset.id); if (!t) return;
   put('tasks', {...t, done: e.target.checked, doneOn: e.target.checked ? today() : null});
 });
@@ -518,6 +721,7 @@ $('#f-task').addEventListener('submit', e => {
   e.target.text.value = '';
   if (tf === 'done' || (due && due > today() && tf !== 'upcoming') || (!due && tf !== 'anytime') || (due && due <= today() && tf !== 'today')) { tf = !due ? 'anytime' : due > today() ? 'upcoming' : 'today'; render(); }
 });
+$('#catSel').addEventListener('change', e => { if (e.target.value === '__new') openCats(true); });
 $('#dayType').addEventListener('change', e => { $('#yearlyWrap').hidden = e.target.value !== 'event'; });
 $('#f-day').addEventListener('submit', e => {
   e.preventDefault(); const f = new FormData(e.target), title = f.get('title').trim(); if (!title) return;
@@ -535,7 +739,6 @@ function toast(msg, undo){
 }
 
 /* ========== 6. START ========== */
-$('#catSel').innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join('');
 $('#f-exp').date.value = today();
 const hr = new Date().getHours();
 $('#hello').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}, Michael · ${new Date().toLocaleDateString('en-SG', {weekday:'long', day:'numeric', month:'long'})}`;
