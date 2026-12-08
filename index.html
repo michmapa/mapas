@@ -107,7 +107,9 @@ input.check:checked::after{content:"";width:6px;height:11px;border:solid var(--c
 .wbody{padding:0 16px 12px;margin-top:-6px}
 .gmini{padding:8px 0;font-size:15px}
 .gmini .track{margin-top:6px;height:8px}
-.go.custom{display:block;margin:14px auto 0}
+.foot{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:14px}
+textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%;min-height:80px;resize:vertical}
+.hr{border:0;border-top:1px solid var(--rule);margin:6px 0;width:100%}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw input{appearance:none;-webkit-appearance:none;width:36px;height:36px;padding:0;border-radius:50%;background:var(--c);border:0;margin:0;cursor:pointer}
 .sw input:checked{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
@@ -427,7 +429,8 @@ function renderHome(){
     ${tile('tab','cal','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','Calendar', nxt ? esc(['Today','Tomorrow'].includes(rel(nxt.s)) ? rel(nxt.s) : fmt(nxt.s)) : '—',
       nxt ? esc(nxt.title) : 'Nothing coming up', null)}
   </div>` + homeOrder().filter(k => !hiddenW().has(k)).map(k => widget(k)).join('')
-    + `<button type="button" class="go custom" data-act="homeedit">Customise Home</button>`;
+    + `<div class="foot"><button type="button" class="go" data-act="homeedit">Customise Home</button><button type="button" class="go" data-act="backup">Backup &amp; Restore</button></div>
+       <p class="muted" style="text-align:center">${setts().lastBackup ? 'Last backup: ' + esc(fmt(setts().lastBackup, {day:'numeric', month:'short', year:'numeric'})) : 'No backup yet'}</p>`;
 }
 
 // ----- Home widgets: each is a collapsible card you can show, hide and reorder -----
@@ -501,6 +504,71 @@ function openHomeSheet(){
   draw();
   $('#s-body').onclick = e => { const b = e.target.closest('[data-mv]'); if (!b) return; grab();
     const i = +b.dataset.mv, j = i + +b.dataset.d; [order[i], order[j]] = [order[j], order[i]]; draw(); };
+}
+
+// ----- Backup & Restore: everything in one small .json file -----
+const backupText = () => JSON.stringify({app: 'mapas', version: 1, exported: new Date().toISOString(), data: S});
+const backupName = () => `mapas-backup-${today()}.json`;
+async function doBackup(){
+  const text = backupText(), file = new File([text], backupName(), {type: 'application/json'});
+  if (window.claude) {                       // inside Claude, files can't be saved: copy the backup instead
+    try { await navigator.clipboard.writeText(text); saveSet({lastBackup: today()}); toast('Backup copied. Paste it into Notes to keep it.'); }
+    catch { toast("Couldn't copy here"); }
+    return;
+  }
+  try {
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({files: [file], title: "Mapa's backup"});     // iPhone: choose "Save to Files"
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = backupName();
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    saveSet({lastBackup: today()}); toast('Backup saved');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;                           // you closed the share sheet
+    toast("Couldn't save a file here. Use Copy instead.");
+  }
+}
+function readBackup(text){
+  try { const j = JSON.parse(text), d = j && j.data ? j.data : j;
+    if (!d || typeof d !== 'object' || !NAMES.some(n => Array.isArray(d[n]))) return null;
+    return Object.fromEntries(NAMES.map(n => [n, Array.isArray(d[n]) ? d[n].filter(x => x && typeof x.id === 'string') : []]));
+  } catch { return null; }
+}
+async function restoreAll(d){
+  for (const n of NAMES){
+    if (mode === 'db'){
+      for (const old of S[n]) if (!d[n].some(x => x.id === old.id)) await refs[n].doc(old.id).delete().catch(() => {});
+      for (const it of d[n]) await refs[n].doc(it.id).set(it).catch(() => {});
+    }
+    S[n] = d[n];
+  }
+  saveLocal(); render(); toast('Backup restored');
+}
+function openBackup(){
+  let pending = null;
+  const count = d => [['expenses','expenses'],['tasks','to-dos'],['habits','habits'],['bills','bills'],['goals','savings goals'],['events','important dates']]
+    .map(([k,l]) => `${d[k].length} ${l}`).join(', ');
+  openSheet('Backup & Restore', `
+    <p class="muted" style="margin:0">Save a backup every week or two. On iPhone, pick <b>Save to Files</b> and keep it in iCloud Drive.</p>
+    <button type="button" class="btn" data-bk="save">Back Up Now</button>
+    <button type="button" class="btn ghost" data-bk="copy">Copy Backup as Text</button>
+    <hr class="hr"><h2>Restore</h2>
+    <input type="file" accept=".json,application/json,text/plain" aria-label="Choose a backup file" style="padding:9px 12px">
+    <textarea placeholder="…or paste backup text here" aria-label="Paste backup text"></textarea>
+    <p class="muted" id="bk-status" style="margin:0">Restoring replaces everything currently in the app.</p>`, () => {
+      if (!pending) { toast('Choose a backup file or paste one first'); return false; }
+      restoreAll(pending);
+    }, 'Restore');
+  const status = t => { $('#bk-status').textContent = t; };
+  const check = text => { pending = readBackup(text);
+    status(pending ? `Found ${count(pending)}. Tap Restore to replace your current data with this.` : "That doesn't look like a Mapa's backup."); };
+  $('#s-body').onclick = async e => { const b = e.target.closest('[data-bk]'); if (!b) return;
+    if (b.dataset.bk === 'save') doBackup();
+    if (b.dataset.bk === 'copy') { try { await navigator.clipboard.writeText(backupText()); saveSet({lastBackup: today()}); toast('Backup copied. Paste it into Notes to keep it.'); } catch { toast("Couldn't copy here"); } }
+  };
+  $('#s-body').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; f.text().then(check); };
+  $('#s-body textarea').addEventListener('input', e => { if (e.target.value.trim()) check(e.target.value); });
 }
 
 function openCats(fromSelect){
@@ -634,8 +702,9 @@ function setMtab(v){
   document.querySelectorAll('[data-act=mtab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 }
 
-function openSheet(title, body, onSave){
-  $('#s-title').textContent = title; $('#s-body').innerHTML = body; $('#s-body').onclick = null; sheetSave = onSave;
+function openSheet(title, body, onSave, label = 'Save'){
+  $('#f-sheet button[type=submit]').textContent = label;
+  $('#s-title').textContent = title; $('#s-body').innerHTML = body; $('#s-body').onclick = null; $('#s-body').onchange = null; sheetSave = onSave;
   $('#sheet').hidden = false; setTimeout(() => $('#s-body input')?.focus(), 50);
 }
 const closeSheet = () => { $('#sheet').hidden = true; sheetSave = null; if ($('#catSel').value === '__new') fillCats('Food'); };
@@ -654,6 +723,7 @@ document.addEventListener('click', e => {
   if (a === 'mnow') { month = today().slice(0,7); render(); }
   if (a === 'cnow') { calMonth = today().slice(0,7); selDay = today(); render(); }
   if (a === 'cats') openCats();
+  if (a === 'backup') openBackup();
   if (a === 'billtab') { setMtab('exp'); show('money'); setTimeout(() => $('#bills-card')?.scrollIntoView({block:'center'}), 50); }
   if (a === 'habitadd') openSheet('New Habit', '<input name="n" placeholder="e.g. Gym, 2L of water, Read 20 min" aria-label="Habit name" maxlength="40">', f => {
     const name = (f.get('n') || '').trim(); if (!name) return false; put('habits', {id: uid(), name, days: []});
