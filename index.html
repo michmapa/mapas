@@ -134,7 +134,14 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
 .mnav button{width:44px;height:44px;border:0;background:var(--soft);color:var(--accent);border-radius:10px;font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .wd{font-size:12px;color:var(--muted);padding:4px 0}
-.cell{border:0;background:transparent;color:var(--ink);border-radius:10px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px}
+.cell{border:0;background:transparent;color:var(--ink);border-radius:10px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:15px;padding:6px 3px 4px}
+.bars{display:flex;flex-direction:column;gap:2px;width:100%;min-height:0}
+.bars i{display:block;height:4px;border-radius:2px;width:100%}
+.cell.sel .bars i{box-shadow:0 0 0 1px var(--on-accent)}
+.evopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule)}
+.lchip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.lchip[aria-pressed=true]{background:transparent;color:var(--ink)}
 .cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .cell.sel{background:var(--accent);color:var(--on-accent)}
 .dots{display:flex;gap:3px;height:6px}
@@ -219,6 +226,8 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
     <div class="card">
       <div id="c-nav"></div>
       <div class="grid" id="grid"></div>
+      <div class="chips" id="c-labels" role="group" aria-label="Show labels"></div>
+      <button type="button" class="go" data-act="labels">Manage labels</button>
     </div>
     <div class="card">
       <h2 id="d-title"></h2>
@@ -226,11 +235,20 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
       <form class="add" id="f-day" style="margin-top:12px">
         <input class="full" name="title" placeholder="Add to this day…" aria-label="Title" required maxlength="100">
         <select name="type" aria-label="Type" id="dayType">
-          <option value="event">Important date</option>
+          <option value="event">Event</option>
           <option value="task">To-do</option>
         </select>
         <button class="btn" type="submit">Add</button>
-        <label class="inline full" id="yearlyWrap"><input type="checkbox" name="yearly"> Repeats every year (birthdays, anniversaries)</label>
+        <div class="full evopts" id="evOpts">
+          <select name="label" id="labelSel" aria-label="Label"></select>
+          <input type="time" name="time" aria-label="Time (optional)">
+          <select name="rep" aria-label="Repeat" class="full">
+            <option value="none">Does not repeat</option>
+            <option value="weekly">Repeats every week</option>
+            <option value="monthly">Repeats every month</option>
+            <option value="yearly">Repeats every year (birthdays, anniversaries)</option>
+          </select>
+        </div>
       </form>
     </div>
   </section>
@@ -331,7 +349,28 @@ const catColor = n => allCats()[n] || '#7b858a';
 const monthNav = (ym, prev, next, nowAct, isNow, label) => `<div class="mnav"><button type="button" data-act="${prev}" aria-label="Previous month">‹</button>
   <div class="mid"><h2>${esc(label || monthName(ym))}</h2>${isNow ? '' : `<button type="button" class="go" data-act="${nowAct}">Back to ${nowAct === 'cnow' ? 'today' : 'this month'}</button>`}</div>
   <button type="button" data-act="${next}" aria-label="Next month">›</button></div>`;
-const eventsOn = d => S.events.filter(e => e.date === d || (e.yearly && e.date.slice(5) === d.slice(5) && e.date <= d));
+// ----- Calendar labels (colour codes) -----
+const BASE_LABELS = {Important:'#b5622a', Work:'#3d8fd1', School:'#6b5bb5', Personal:'#2f9e62', Family:'#c2417a'};
+const customLabels = () => Array.isArray(setts().labels) ? setts().labels : [];
+const allLabels = () => ({...BASE_LABELS, ...Object.fromEntries(customLabels().map(c => [c.name, okColor(c.color)]))});
+const labelOf = e => e.label || 'Important';
+const labelColor = n => allLabels()[n] || '#7b858a';
+const calHidden = () => new Set(setts().calHidden || []);
+const chip = n => { const c = labelColor(n); return `<span class="kind" style="background:${c}22;color:${c}">${esc(n)}</span>`; };
+const fmtTime = t => { if (!t) return ''; const [hh, mm] = t.split(':').map(Number); return `${(hh % 12) || 12}:${String(mm).padStart(2,'0')} ${hh < 12 ? 'am' : 'pm'}`; };
+const repOf = e => e.rep || (e.yearly ? 'yearly' : 'none');
+const REP_TXT = {weekly:'Every week', monthly:'Every month', yearly:'Every year'};
+// Every event happening on day d (including repeats), earliest time first
+const eventsOn = d => S.events.filter(e => {
+  if (e.date === d) return true;
+  if (d < e.date) return false;
+  const r = repOf(e);
+  if (r === 'yearly') return e.date.slice(5) === d.slice(5);
+  if (r === 'monthly') return e.date.slice(8) === d.slice(8);
+  if (r === 'weekly') return parse(e.date).getDay() === parse(d).getDay();
+  return false;
+}).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+const shownOn = d => { const hid = calHidden(); return eventsOn(d).filter(e => !hid.has(labelOf(e))); };
 const tasksOn = d => S.tasks.filter(t => t.due === d);
 const todaySet = () => { const t = today(); return S.tasks.filter(x => x.done ? x.doneOn === t : (x.due && x.due <= t)); };
 const monthExp = ym => S.expenses.filter(e => e.date.slice(0,7) === ym);
@@ -385,7 +424,7 @@ function upcoming(n){
   const out = [], d = new Date();
   for (let i = 0; i < 400 && out.length < n; i++){
     const s = iso(d);
-    eventsOn(s).forEach(e => out.push({s, k:'e', title:e.title}));
+    eventsOn(s).forEach(e => out.push({s, k:'e', label: labelOf(e), title: (e.time ? fmtTime(e.time) + ' · ' : '') + e.title}));
     S.tasks.filter(t => !t.done && t.due === s).forEach(t => out.push({s, k:'t', title:t.text}));
     if (i < 31) billsOn(s).forEach(b => out.push({s, k:'b', title: b.name + ' · ' + money(b.amount)}));
     d.setDate(d.getDate()+1);
@@ -470,7 +509,7 @@ function widget(k){
   if (k === 'up') {
     const up = upcoming(5);
     summary = up.length ? `${up.length} item${up.length > 1 ? 's' : ''}` : '';
-    body = up.length ? `<ul>${up.map(u => `<li class="item"><span class="kind ${u.k}">${({e:'Date', t:'To-do', b:'Bill'})[u.k]}</span><span class="grow">${esc(u.title)}</span><span class="tag">${esc(rel(u.s))}</span></li>`).join('')}</ul>`
+    body = up.length ? `<ul>${up.map(u => `<li class="item">${u.k === 'e' ? chip(u.label) : `<span class="kind ${u.k}">${u.k === 't' ? 'To-do' : 'Bill'}</span>`}<span class="grow">${esc(u.title)}</span><span class="tag">${esc(rel(u.s))}</span></li>`).join('')}</ul>`
       : '<p class="muted">Nothing scheduled.</p>';
     body += '<button type="button" class="go" data-act="tab" data-v="cal">Open calendar →</button>';
   }
@@ -670,14 +709,18 @@ function renderCal(){
   const first = parse(calMonth + '-01'), pad = (first.getDay()+6) % 7, n = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate(), t = today();
   let h = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => `<span class="wd">${w}</span>`).join('') + '<span></span>'.repeat(pad);
   for (let i = 1; i <= n; i++){
-    const d = calMonth + '-' + String(i).padStart(2,'0'), e = eventsOn(d).length, k = tasksOn(d).filter(x => !x.done).length, bl = billsOn(d).length;
-    h += `<button type="button" class="cell ${d === t ? 'today' : ''} ${d === selDay ? 'sel' : ''}" data-act="day" data-d="${d}" aria-label="${esc(fmt(d, {day:'numeric', month:'long'}))}${e ? ', ' + e + ' important' : ''}${k ? ', ' + k + ' to-do' : ''}${bl ? ', ' + bl + ' bill' : ''}">
-      ${i}<span class="dots">${e ? '<i class="e"></i>' : ''}${k ? '<i></i>' : ''}${bl ? '<i class="b"></i>' : ''}</span></button>`;
+    const d = calMonth + '-' + String(i).padStart(2,'0'), ev = shownOn(d), k = tasksOn(d).filter(x => !x.done).length, bl = billsOn(d).length;
+    h += `<button type="button" class="cell ${d === t ? 'today' : ''} ${d === selDay ? 'sel' : ''}" data-act="day" data-d="${d}" aria-label="${esc(fmt(d, {day:'numeric', month:'long'}))}${ev.length ? ', ' + ev.length + ' event' : ''}${k ? ', ' + k + ' to-do' : ''}${bl ? ', ' + bl + ' bill' : ''}">
+      <span class="num">${i}</span>
+      <span class="bars">${ev.slice(0,3).map(e => `<i style="background:${labelColor(labelOf(e))}"></i>`).join('')}</span>
+      <span class="dots">${k ? '<i></i>' : ''}${bl ? '<i class="b"></i>' : ''}</span></button>`;
   }
   $('#grid').innerHTML = h;
   $('#d-title').textContent = fmt(selDay, {weekday:'long', day:'numeric', month:'long'});
-  const ev = eventsOn(selDay), tk = tasksOn(selDay);
-  $('#d-list').innerHTML = (ev.map(e => `<li class="item"><span class="kind e">${e.yearly ? 'Yearly' : 'Date'}</span><span class="grow">${esc(e.title)}</span>
+  const hid = calHidden();
+  $('#c-labels').innerHTML = Object.entries(allLabels()).map(([n,c]) => `<button type="button" class="chip lchip" data-act="lbl" data-v="${esc(n)}" aria-pressed="${!hid.has(n)}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
+  const ev = shownOn(selDay), tk = tasksOn(selDay);
+  $('#d-list').innerHTML = (ev.map(e => `<li class="item">${chip(labelOf(e))}<span class="grow">${esc(e.title)}${e.time || repOf(e) !== 'none' ? `<br><span class="tag">${[fmtTime(e.time), REP_TXT[repOf(e)]].filter(Boolean).join(' · ')}</span>` : ''}</span>
       <button type="button" class="x" data-act="del" data-n="events" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">×</button></li>`).join('')
     + billsOn(selDay).map(b => `<li class="item"><span class="kind b">Bill</span><span class="grow">${esc(b.name)}</span><span class="amt">${money(b.amount)}</span></li>`).join('')
     + tk.map(taskRow).join('')) || '<li class="empty">Nothing on this day.</li>';
@@ -688,7 +731,28 @@ function fillCats(pick){
   sel.innerHTML = names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new">+ New category…</option>';
   sel.value = names.includes(cur) ? cur : 'Food';
 }
-function render(){ ensureBills(); fillCats(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
+function fillLabels(pick){
+  const sel = $('#labelSel'), cur = pick || sel.value || 'Important', names = Object.keys(allLabels());
+  sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '<option value="__new">+ New label…</option>';
+  sel.value = names.includes(cur) ? cur : 'Important';
+}
+function openLabels(){
+  const draw = () => { const ls = customLabels();
+    $('#s-body').innerHTML = `<input name="name" placeholder="New label, e.g. Gym, Church, Football" aria-label="Label name" maxlength="20">
+      <div class="sw" role="radiogroup" aria-label="Colour">${SWATCHES.map((c,i) => `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Colour ${i+1}" ${i === 1 ? 'checked' : ''}>`).join('')}</div>
+      ${ls.length ? `<p class="muted" style="margin:0">Your own labels</p><ul>${ls.map(c => `<li class="item"><span class="dot" style="background:${okColor(c.color)}"></span><span class="grow">${esc(c.name)}</span>
+        <button type="button" class="x" data-dellbl="${esc(c.name)}" aria-label="Delete ${esc(c.name)}">×</button></li>`).join('')}</ul>` : ''}
+      <p class="muted" style="margin:0">Tap a label under the calendar to hide or show it.</p>`; };
+  openSheet('Calendar Labels', '', f => {
+    const name = (f.get('name') || '').trim(); if (!name) return;
+    if (name === '__new' || Object.keys(allLabels()).some(n => n.toLowerCase() === name.toLowerCase())) { toast('That label already exists'); return false; }
+    saveSet({labels: [...customLabels(), {name, color: f.get('color')}]}); fillLabels(name); toast(`Added ${name}`);
+  });
+  draw();
+  $('#s-body').onclick = e => { const b = e.target.closest('[data-dellbl]'); if (!b) return;
+    saveSet({labels: customLabels().filter(c => c.name !== b.dataset.dellbl)}); draw(); toast('Removed. Its events now show in grey.'); };
+}
+function render(){ ensureBills(); fillCats(); fillLabels(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
 
 /* ========== 5. ACTIONS ========== */
 function show(v){
@@ -707,7 +771,7 @@ function openSheet(title, body, onSave, label = 'Save'){
   $('#s-title').textContent = title; $('#s-body').innerHTML = body; $('#s-body').onclick = null; $('#s-body').onchange = null; sheetSave = onSave;
   $('#sheet').hidden = false; setTimeout(() => $('#s-body input')?.focus(), 50);
 }
-const closeSheet = () => { $('#sheet').hidden = true; sheetSave = null; if ($('#catSel').value === '__new') fillCats('Food'); };
+const closeSheet = () => { $('#sheet').hidden = true; sheetSave = null; if ($('#catSel').value === '__new') fillCats('Food'); if ($('#labelSel').value === '__new') fillLabels('Important'); };
 $('#s-cancel').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 $('#f-sheet').addEventListener('submit', e => { e.preventDefault(); if (sheetSave && sheetSave(new FormData(e.target)) !== false) closeSheet(); });
@@ -723,6 +787,8 @@ document.addEventListener('click', e => {
   if (a === 'mnow') { month = today().slice(0,7); render(); }
   if (a === 'cnow') { calMonth = today().slice(0,7); selDay = today(); render(); }
   if (a === 'cats') openCats();
+  if (a === 'labels') openLabels();
+  if (a === 'lbl') { const hid = calHidden(), n = el.dataset.v; hid.has(n) ? hid.delete(n) : hid.add(n); saveSet({calHidden: [...hid]}); }
   if (a === 'backup') openBackup();
   if (a === 'billtab') { setMtab('exp'); show('money'); setTimeout(() => $('#bills-card')?.scrollIntoView({block:'center'}), 50); }
   if (a === 'habitadd') openSheet('New Habit', '<input name="n" placeholder="e.g. Gym, 2L of water, Read 20 min" aria-label="Habit name" maxlength="40">', f => {
@@ -792,10 +858,11 @@ $('#f-task').addEventListener('submit', e => {
   if (tf === 'done' || (due && due > today() && tf !== 'upcoming') || (!due && tf !== 'anytime') || (due && due <= today() && tf !== 'today')) { tf = !due ? 'anytime' : due > today() ? 'upcoming' : 'today'; render(); }
 });
 $('#catSel').addEventListener('change', e => { if (e.target.value === '__new') openCats(true); });
-$('#dayType').addEventListener('change', e => { $('#yearlyWrap').hidden = e.target.value !== 'event'; });
+$('#dayType').addEventListener('change', e => { $('#evOpts').hidden = e.target.value !== 'event'; });
+$('#labelSel').addEventListener('change', e => { if (e.target.value === '__new') openLabels(); });
 $('#f-day').addEventListener('submit', e => {
   e.preventDefault(); const f = new FormData(e.target), title = f.get('title').trim(); if (!title) return;
-  if (f.get('type') === 'event') put('events', {id: uid(), title, date: selDay, yearly: !!f.get('yearly')});
+  if (f.get('type') === 'event') { put('events', {id: uid(), title, date: selDay, label: f.get('label'), time: f.get('time') || '', rep: f.get('rep')}); e.target.time.value = ''; e.target.rep.value = 'none'; }
   else put('tasks', {id: uid(), text: title, due: selDay, done: false, doneOn: null});
   e.target.title.value = '';
 });
