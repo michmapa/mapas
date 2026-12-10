@@ -138,6 +138,9 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
 .bars{display:flex;flex-direction:column;gap:2px;width:100%;min-height:0}
 .bars i{display:block;height:4px;border-radius:2px;width:100%}
 .cell.sel .bars i{box-shadow:0 0 0 1px var(--on-accent)}
+.lrow{padding:0}
+.lpick{flex:1;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);min-height:48px;text-align:left;padding:0;font-size:16px}
+.big-dot{width:16px;height:16px}
 .evopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .lchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule)}
 .lchip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
@@ -156,7 +159,7 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
 /* sheet + toast */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet[hidden]{display:none}
-.sheet form{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);display:grid;gap:10px}
+.sheet form{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);display:grid;gap:10px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:15px;transition:.2s;z-index:20;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
@@ -352,7 +355,8 @@ const monthNav = (ym, prev, next, nowAct, isNow, label) => `<div class="mnav"><b
 // ----- Calendar labels (colour codes) -----
 const BASE_LABELS = {Important:'#b5622a', Work:'#3d8fd1', School:'#6b5bb5', Personal:'#2f9e62', Family:'#c2417a'};
 const customLabels = () => Array.isArray(setts().labels) ? setts().labels : [];
-const allLabels = () => ({...BASE_LABELS, ...Object.fromEntries(customLabels().map(c => [c.name, okColor(c.color)]))});
+const allLabels = () => { const o = setts().labelColors || {}, all = {...BASE_LABELS, ...Object.fromEntries(customLabels().map(c => [c.name, c.color]))};
+  return Object.fromEntries(Object.entries(all).map(([n,c]) => [n, okColor(o[n] || c)])); };   // your colour changes win
 const labelOf = e => e.label || 'Important';
 const labelColor = n => allLabels()[n] || '#7b858a';
 const calHidden = () => new Set(setts().calHidden || []);
@@ -737,20 +741,27 @@ function fillLabels(pick){
   sel.value = names.includes(cur) ? cur : 'Important';
 }
 function openLabels(){
-  const draw = () => { const ls = customLabels();
-    $('#s-body').innerHTML = `<input name="name" placeholder="New label, e.g. Gym, Church, Football" aria-label="Label name" maxlength="20">
-      <div class="sw" role="radiogroup" aria-label="Colour">${SWATCHES.map((c,i) => `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Colour ${i+1}" ${i === 1 ? 'checked' : ''}>`).join('')}</div>
-      ${ls.length ? `<p class="muted" style="margin:0">Your own labels</p><ul>${ls.map(c => `<li class="item"><span class="dot" style="background:${okColor(c.color)}"></span><span class="grow">${esc(c.name)}</span>
-        <button type="button" class="x" data-dellbl="${esc(c.name)}" aria-label="Delete ${esc(c.name)}">×</button></li>`).join('')}</ul>` : ''}
-      <p class="muted" style="margin:0">Tap a label under the calendar to hide or show it.</p>`; };
+  let editing = null;                                    // which label's colours are open
+  const draw = () => { const L = allLabels(), custom = new Set(customLabels().map(c => c.name));
+    $('#s-body').innerHTML = `<p class="muted" style="margin:0">Tap a label to change its colour.</p><ul>${Object.entries(L).map(([n,c]) => `
+      <li class="item lrow"><button type="button" class="lpick" data-edit="${esc(n)}" aria-expanded="${editing === n}"><span class="dot big-dot" style="background:${c}"></span><span class="grow">${esc(n)}</span><span class="tag">${editing === n ? 'Done' : 'Colour'}</span></button>
+        ${custom.has(n) ? `<button type="button" class="x" data-dellbl="${esc(n)}" aria-label="Delete ${esc(n)}">×</button>` : ''}</li>
+      ${editing === n ? `<li class="sw" style="padding:4px 0 12px">${SWATCHES.map((s,i) => `<input type="radio" name="pick" data-col="${s}" style="--c:${s}" aria-label="Colour ${i+1}" ${s === c ? 'checked' : ''}>`).join('')}</li>` : ''}`).join('')}</ul>
+      <hr class="hr"><h2>New Label</h2>
+      <input name="name" placeholder="e.g. Gym, Church, Football" aria-label="New label name" maxlength="20">
+      <div class="sw" role="radiogroup" aria-label="Colour for new label">${SWATCHES.map((s,i) => `<input type="radio" name="color" value="${s}" style="--c:${s}" aria-label="Colour ${i+1}" ${i === 1 ? 'checked' : ''}>`).join('')}</div>`; };
   openSheet('Calendar Labels', '', f => {
     const name = (f.get('name') || '').trim(); if (!name) return;
     if (name === '__new' || Object.keys(allLabels()).some(n => n.toLowerCase() === name.toLowerCase())) { toast('That label already exists'); return false; }
     saveSet({labels: [...customLabels(), {name, color: f.get('color')}]}); fillLabels(name); toast(`Added ${name}`);
   });
   draw();
-  $('#s-body').onclick = e => { const b = e.target.closest('[data-dellbl]'); if (!b) return;
-    saveSet({labels: customLabels().filter(c => c.name !== b.dataset.dellbl)}); draw(); toast('Removed. Its events now show in grey.'); };
+  $('#s-body').onclick = e => {
+    const ed = e.target.closest('[data-edit]'), col = e.target.closest('[data-col]'), del = e.target.closest('[data-dellbl]');
+    if (ed) { editing = editing === ed.dataset.edit ? null : ed.dataset.edit; draw(); }
+    if (col && editing) { saveSet({labelColors: {...(setts().labelColors || {}), [editing]: col.dataset.col}}); draw(); }
+    if (del) { saveSet({labels: customLabels().filter(c => c.name !== del.dataset.dellbl)}); editing = null; draw(); toast('Removed. Its events now show in grey.'); }
+  };
 }
 function render(){ ensureBills(); fillCats(); fillLabels(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
 
