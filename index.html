@@ -132,12 +132,24 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
 /* calendar */
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .mnav button{width:44px;height:44px;border:0;background:var(--soft);color:var(--accent);border-radius:10px;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0;text-align:center}
 .wd{font-size:12px;color:var(--muted);padding:4px 0}
 .cell{border:0;background:transparent;color:var(--ink);border-radius:10px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:15px;padding:6px 3px 4px}
 .bars{display:flex;flex-direction:column;gap:2px;width:100%;min-height:0}
 .bars i{display:block;height:4px;border-radius:2px;width:100%}
 .cell.sel .bars i{box-shadow:0 0 0 1px var(--on-accent)}
+.bars i.span{height:5px;border-radius:0;margin:0 -3px;width:calc(100% + 6px)}
+.bars i.span.s{border-top-left-radius:3px;border-bottom-left-radius:3px;margin-left:0;width:calc(100% + 3px)}
+.bars i.span.e{border-top-right-radius:3px;border-bottom-right-radius:3px;margin-right:0;width:calc(100% + 3px)}
+.bars i.span.s.e{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fl{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.evbtn{border:0;background:transparent;color:var(--ink);text-align:left;padding:4px 0;font:inherit;cursor:pointer}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.btn.danger{color:var(--danger)}
+.note .ntext{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 0 8px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.note.pinned{border-color:var(--accent)}
+.tabs button{font-size:11px}
 .lrow{padding:0}
 .lpick{flex:1;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);min-height:48px;text-align:left;padding:0;font-size:16px}
 .big-dot{width:16px;height:16px}
@@ -152,7 +164,7 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
 .dots i.e{background:var(--event)}
 .cell.sel .dots i{background:var(--on-accent)}
 /* tab bar */
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,calc(50vw - 260px)) calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(4px,calc(50vw - 260px)) calc(env(safe-area-inset-bottom) + 6px);z-index:5}
 .tabs button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;height:52px;justify-content:center;border-radius:10px}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--accent)}
@@ -244,16 +256,23 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
         <button class="btn" type="submit">Add</button>
         <div class="full evopts" id="evOpts">
           <select name="label" id="labelSel" aria-label="Label"></select>
-          <input type="time" name="time" aria-label="Time (optional)">
-          <select name="rep" aria-label="Repeat" class="full">
-            <option value="none">Does not repeat</option>
-            <option value="weekly">Repeats every week</option>
-            <option value="monthly">Repeats every month</option>
-            <option value="yearly">Repeats every year (birthdays, anniversaries)</option>
-          </select>
+          <button type="button" class="btn ghost" data-act="evmore">Time, dates…</button>
         </div>
       </form>
+      <p class="muted">Tip: tap an event to edit it. Use "Time, dates…" for start and end times, multi-day events, repeats and notes.</p>
     </div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="v-notes" hidden>
+    <div class="card">
+      <form id="f-note" style="display:grid;gap:8px">
+        <textarea name="text" id="noteBox" placeholder="Jot down a thought…" aria-label="New note" rows="3" maxlength="5000"></textarea>
+        <button class="btn" type="submit">Save Note</button>
+      </form>
+    </div>
+    <input type="search" id="n-search" placeholder="Search notes" aria-label="Search notes" style="margin-bottom:12px">
+    <div id="notes"></div>
   </section>
 </div>
 
@@ -262,6 +281,7 @@ textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);bor
   <button type="button" data-act="tab" data-v="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Money</button>
   <button type="button" data-act="tab" data-v="tasks"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To-Do</button>
   <button type="button" data-act="tab" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button type="button" data-act="tab" data-v="notes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></svg>Notes</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden>
@@ -294,7 +314,7 @@ const SWATCHES = ['#0b8f86','#3d8fd1','#c06a2b','#6b5bb5','#c2417a','#2f9e62','#
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#7b858a';
 
 /* ========== 2. DATA (saved to your account, or this device as a fallback) ========== */
-const NAMES = ['expenses','goals','tasks','events','settings','habits','bills'];
+const NAMES = ['expenses','goals','tasks','events','settings','habits','bills','notes'];
 const S = Object.fromEntries(NAMES.map(n => [n, []]));
 const LKEY = 'mapas-app-v1';
 let mode = 'local', refs = {}, ready = true; // ready = all saved data has loaded
@@ -365,7 +385,9 @@ const fmtTime = t => { if (!t) return ''; const [hh, mm] = t.split(':').map(Numb
 const repOf = e => e.rep || (e.yearly ? 'yearly' : 'none');
 const REP_TXT = {weekly:'Every week', monthly:'Every month', yearly:'Every year'};
 // Every event happening on day d (including repeats), earliest time first
+const isMulti = e => !!(e.end && e.end > e.date);
 const eventsOn = d => S.events.filter(e => {
+  if (isMulti(e)) return d >= e.date && d <= e.end;             // "from this day to this day"
   if (e.date === d) return true;
   if (d < e.date) return false;
   const r = repOf(e);
@@ -373,7 +395,11 @@ const eventsOn = d => S.events.filter(e => {
   if (r === 'monthly') return e.date.slice(8) === d.slice(8);
   if (r === 'weekly') return parse(e.date).getDay() === parse(d).getDay();
   return false;
-}).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+}).sort((a,b) => (isMulti(b) - isMulti(a)) || (isMulti(a) && (a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) || (a.time || '').localeCompare(b.time || ''));
+// "9:00 am – 10:30 am", "11 Dec – 14 Dec", "All day"
+const evWhen = e => { const t = e.time ? fmtTime(e.time) + (e.endTime ? ' – ' + fmtTime(e.endTime) : '') : '';
+  if (isMulti(e)) return `${fmt(e.date)}${e.time ? ', ' + fmtTime(e.time) : ''} – ${fmt(e.end)}${e.endTime ? ', ' + fmtTime(e.endTime) : ''}`;
+  return t || 'All day'; };
 const shownOn = d => { const hid = calHidden(); return eventsOn(d).filter(e => !hid.has(labelOf(e))); };
 const tasksOn = d => S.tasks.filter(t => t.due === d);
 const todaySet = () => { const t = today(); return S.tasks.filter(x => x.done ? x.doneOn === t : (x.due && x.due <= t)); };
@@ -428,7 +454,8 @@ function upcoming(n){
   const out = [], d = new Date();
   for (let i = 0; i < 400 && out.length < n; i++){
     const s = iso(d);
-    eventsOn(s).forEach(e => out.push({s, k:'e', label: labelOf(e), title: (e.time ? fmtTime(e.time) + ' · ' : '') + e.title}));
+    eventsOn(s).forEach(e => { if (isMulti(e) && s !== e.date && i > 0) return;   // list a multi-day event once
+      out.push({s, k:'e', label: labelOf(e), title: isMulti(e) ? `${e.title} (until ${fmt(e.end)})` : (e.time ? fmtTime(e.time) + ' · ' : '') + e.title}); });
     S.tasks.filter(t => !t.done && t.due === s).forEach(t => out.push({s, k:'t', title:t.text}));
     if (i < 31) billsOn(s).forEach(b => out.push({s, k:'b', title: b.name + ' · ' + money(b.amount)}));
     d.setDate(d.getDate()+1);
@@ -477,7 +504,7 @@ function renderHome(){
 }
 
 // ----- Home widgets: each is a collapsible card you can show, hide and reorder -----
-const W = {todo: "Today's To-Dos", habits: 'Daily Habits', spend: "Today's Expenses", up: 'Coming Up', bills: 'Upcoming Bills', goals: 'Savings Goals'};
+const W = {todo: "Today's To-Dos", habits: 'Daily Habits', spend: "Today's Expenses", up: 'Coming Up', notes: 'Quick Notes', bills: 'Upcoming Bills', goals: 'Savings Goals'};
 const homeOrder = () => { const o = (setts().order || []).filter(k => W[k]); Object.keys(W).forEach(k => { if (!o.includes(k)) o.push(k); }); return o; };
 const hiddenW = () => new Set(setts().hidden || []);
 const closedW = () => new Set(setts().closed || []);
@@ -495,6 +522,13 @@ function widget(k){
     summary = hs.length ? `${dn}/${hs.length} today` : '';
     body = hs.length ? `<ul>${hs.map(habitRow).join('')}</ul>` : '<p class="muted">Track daily habits like gym, drinking water or reading, and build streaks.</p>';
     body += '<button type="button" class="go" data-act="habitadd">+ Add a Habit</button>';
+  }
+  if (k === 'notes') {
+    const ns = sortedNotes().slice(0,3);
+    summary = S.notes.length ? `${S.notes.length} note${S.notes.length > 1 ? 's' : ''}` : '';
+    body = ns.length ? `<ul>${ns.map(nt => `<li class="item"><button type="button" class="grow evbtn clamp2" data-act="editnote" data-id="${esc(nt.id)}">${esc(nt.text)}</button><span class="tag">${esc(rel(nt.updated.slice(0,10)))}</span></li>`).join('')}</ul>`
+      : '<p class="muted">Jot down random thoughts so you don\'t forget them.</p>';
+    body += '<button type="button" class="go" data-act="newnote">+ New Note</button>';
   }
   if (k === 'bills') {
     const bs = S.bills.slice().sort((a,b) => nextBill(a).localeCompare(nextBill(b)));
@@ -590,7 +624,7 @@ async function restoreAll(d){
 }
 function openBackup(){
   let pending = null;
-  const count = d => [['expenses','expenses'],['tasks','to-dos'],['habits','habits'],['bills','bills'],['goals','savings goals'],['events','important dates']]
+  const count = d => [['expenses','expenses'],['tasks','to-dos'],['habits','habits'],['bills','bills'],['goals','savings goals'],['events','calendar events'],['notes','notes']]
     .map(([k,l]) => `${d[k].length} ${l}`).join(', ');
   openSheet('Backup & Restore', `
     <p class="muted" style="margin:0">Save a backup every week or two. On iPhone, pick <b>Save to Files</b> and keep it in iCloud Drive.</p>
@@ -716,7 +750,9 @@ function renderCal(){
     const d = calMonth + '-' + String(i).padStart(2,'0'), ev = shownOn(d), k = tasksOn(d).filter(x => !x.done).length, bl = billsOn(d).length;
     h += `<button type="button" class="cell ${d === t ? 'today' : ''} ${d === selDay ? 'sel' : ''}" data-act="day" data-d="${d}" aria-label="${esc(fmt(d, {day:'numeric', month:'long'}))}${ev.length ? ', ' + ev.length + ' event' : ''}${k ? ', ' + k + ' to-do' : ''}${bl ? ', ' + bl + ' bill' : ''}">
       <span class="num">${i}</span>
-      <span class="bars">${ev.slice(0,3).map(e => `<i style="background:${labelColor(labelOf(e))}"></i>`).join('')}</span>
+      <span class="bars">${ev.slice(0,3).map(e => { if (!isMulti(e)) return `<i style="background:${labelColor(labelOf(e))}"></i>`;
+        const wd = parse(d).getDay(), s = d === e.date || wd === 1 || i === 1, en = d === e.end || wd === 0 || i === n;
+        return `<i class="span${s ? ' s' : ''}${en ? ' e' : ''}" style="background:${labelColor(labelOf(e))}"></i>`; }).join('')}</span>
       <span class="dots">${k ? '<i></i>' : ''}${bl ? '<i class="b"></i>' : ''}</span></button>`;
   }
   $('#grid').innerHTML = h;
@@ -724,7 +760,8 @@ function renderCal(){
   const hid = calHidden();
   $('#c-labels').innerHTML = Object.entries(allLabels()).map(([n,c]) => `<button type="button" class="chip lchip" data-act="lbl" data-v="${esc(n)}" aria-pressed="${!hid.has(n)}"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`).join('');
   const ev = shownOn(selDay), tk = tasksOn(selDay);
-  $('#d-list').innerHTML = (ev.map(e => `<li class="item">${chip(labelOf(e))}<span class="grow">${esc(e.title)}${e.time || repOf(e) !== 'none' ? `<br><span class="tag">${[fmtTime(e.time), REP_TXT[repOf(e)]].filter(Boolean).join(' · ')}</span>` : ''}</span>
+  $('#d-list').innerHTML = (ev.map(e => `<li class="item">${chip(labelOf(e))}<button type="button" class="grow evbtn" data-act="editev" data-id="${esc(e.id)}">${esc(e.title)}
+      <br><span class="tag">${esc([evWhen(e), isMulti(e) ? '' : REP_TXT[repOf(e)]].filter(Boolean).join(' · '))}</span>${e.note ? `<br><span class="tag">${esc(e.note.slice(0,80))}</span>` : ''}</button>
       <button type="button" class="x" data-act="del" data-n="events" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">×</button></li>`).join('')
     + billsOn(selDay).map(b => `<li class="item"><span class="kind b">Bill</span><span class="grow">${esc(b.name)}</span><span class="amt">${money(b.amount)}</span></li>`).join('')
     + tk.map(taskRow).join('')) || '<li class="empty">Nothing on this day.</li>';
@@ -735,6 +772,42 @@ function fillCats(pick){
   sel.innerHTML = names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new">+ New category…</option>';
   sel.value = names.includes(cur) ? cur : 'Food';
 }
+// ----- Event editor: dates, times, repeat, notes -----
+function openEvent(ev, preset = {}){
+  const e = ev || {title: preset.title || '', date: selDay, end: '', label: preset.label || 'Important', time: '', endTime: '', rep: 'none', note: ''};
+  const allDay = !e.time;
+  const opts = Object.keys(allLabels()).map(n => `<option value="${esc(n)}" ${n === labelOf(e) ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  openSheet(ev ? 'Edit Event' : 'New Event', `
+    <input name="title" placeholder="Event name" aria-label="Event name" maxlength="100" value="${esc(e.title)}">
+    <select name="label" aria-label="Label">${opts}</select>
+    <div class="two"><label class="fl">Starts<input type="date" name="date" value="${esc(e.date)}"></label><label class="fl">Ends<input type="date" name="end" value="${esc(e.end || e.date)}"></label></div>
+    <label class="inline"><input type="checkbox" name="allday" ${allDay ? 'checked' : ''}> All day</label>
+    <div class="two" id="ev-times" ${allDay ? 'hidden' : ''}><label class="fl">Start time<input type="time" name="time" value="${esc(e.time || '09:00')}"></label><label class="fl">End time<input type="time" name="endTime" value="${esc(e.endTime || '')}"></label></div>
+    <select name="rep" aria-label="Repeat" id="ev-rep">
+      ${[['none','Does not repeat'],['weekly','Repeats every week'],['monthly','Repeats every month'],['yearly','Repeats every year']].map(([v,l]) => `<option value="${v}" ${repOf(e) === v ? 'selected' : ''}>${l}</option>`).join('')}
+    </select>
+    <textarea name="note" placeholder="Notes (optional): place, what to bring…" aria-label="Notes" maxlength="1000">${esc(e.note || '')}</textarea>
+    ${ev ? '<button type="button" class="btn ghost danger" data-evdel="1">Delete Event</button>' : ''}`, f => {
+      const title = (f.get('title') || '').trim(), date = f.get('date'), end = f.get('end') || date, ad = !!f.get('allday');
+      if (!title) { toast('Give the event a name'); return false; }
+      if (!date) { toast('Pick a start date'); return false; }
+      if (end < date) { toast('The end date is before the start date'); return false; }
+      const time = ad ? '' : (f.get('time') || ''), endTime = ad ? '' : (f.get('endTime') || '');
+      if (time && endTime && end === date && endTime < time) { toast('The end time is before the start time'); return false; }
+      put('events', {id: ev ? ev.id : uid(), title, date, end: end > date ? end : '', label: f.get('label'), time, endTime, rep: end > date ? 'none' : f.get('rep'), note: (f.get('note') || '').trim()});
+      selDay = date; calMonth = date.slice(0,7); render();
+      toast(ev ? 'Event updated' : 'Event added');
+    });
+  const syncRep = () => { const multi = $('#s-body [name=end]').value > $('#s-body [name=date]').value; $('#ev-rep').hidden = multi; };
+  syncRep();
+  $('#s-body').onchange = x => {
+    if (x.target.name === 'allday') $('#ev-times').hidden = x.target.checked;
+    if (x.target.name === 'date') { const en = $('#s-body [name=end]'); if (!en.value || en.value < x.target.value) en.value = x.target.value; }
+    syncRep();
+  };
+  $('#s-body').onclick = x => { if (x.target.closest('[data-evdel]')) { closeSheet(); del('events', ev.id); } };
+}
+
 function fillLabels(pick){
   const sel = $('#labelSel'), cur = pick || sel.value || 'Important', names = Object.keys(allLabels());
   sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '<option value="__new">+ New label…</option>';
@@ -763,12 +836,26 @@ function openLabels(){
     if (del) { saveSet({labels: customLabels().filter(c => c.name !== del.dataset.dellbl)}); editing = null; draw(); toast('Removed. Its events now show in grey.'); }
   };
 }
-function render(){ ensureBills(); fillCats(); fillLabels(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
+// ----- Quick notes -----
+function noteCard(nt){
+  return `<div class="card note${nt.pinned ? ' pinned' : ''}">
+    <button type="button" class="ntext" data-act="editnote" data-id="${esc(nt.id)}">${esc(nt.text)}</button>
+    <div class="row"><span class="tag">${nt.pinned ? 'Pinned · ' : ''}${esc(rel(nt.updated.slice(0,10)))}</span>
+      <span><button type="button" class="go" data-act="pin" data-id="${esc(nt.id)}">${nt.pinned ? 'Unpin' : 'Pin'}</button>
+      <button type="button" class="x" data-act="del" data-n="notes" data-id="${esc(nt.id)}" aria-label="Delete note">×</button></span></div></div>`;
+}
+const sortedNotes = () => S.notes.slice().sort((a,b) => (!!b.pinned - !!a.pinned) || b.updated.localeCompare(a.updated));
+function renderNotes(){
+  const q = $('#n-search').value.trim().toLowerCase(), list = sortedNotes().filter(n => !q || n.text.toLowerCase().includes(q));
+  $('#notes').innerHTML = list.length ? list.map(noteCard).join('')
+    : `<div class="card"><p class="empty">${q ? 'No notes match your search.' : 'No notes yet. Jot down your first thought above.'}</p></div>`;
+}
+function render(){ ensureBills(); fillCats(); fillLabels(); renderNotes(); renderHome(); renderMoney(); renderTasks(); renderCal(); }
 
 /* ========== 5. ACTIONS ========== */
 function show(v){
   view = v;
-  ['home','money','tasks','cal'].forEach(x => $('#v-' + x).hidden = x !== v);
+  ['home','money','tasks','cal','notes'].forEach(x => $('#v-' + x).hidden = x !== v);
   document.querySelectorAll('.tabs button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }
@@ -799,6 +886,13 @@ document.addEventListener('click', e => {
   if (a === 'cnow') { calMonth = today().slice(0,7); selDay = today(); render(); }
   if (a === 'cats') openCats();
   if (a === 'labels') openLabels();
+  if (a === 'evmore') { const fd = $('#f-day'); openEvent(null, {title: fd.title.value.trim(), label: $('#labelSel').value}); fd.title.value = ''; }
+  if (a === 'editev') { const ev = S.events.find(x => x.id === el.dataset.id); if (ev) openEvent(ev); }
+  if (a === 'newnote') { show('notes'); setTimeout(() => $('#noteBox').focus(), 60); }
+  if (a === 'pin') { const nt = S.notes.find(x => x.id === el.dataset.id); if (nt) put('notes', {...nt, pinned: !nt.pinned}); }
+  if (a === 'editnote') { const nt = S.notes.find(x => x.id === el.dataset.id); if (nt) openSheet('Edit Note', `<textarea name="t" aria-label="Note" rows="10" maxlength="5000">${esc(nt.text)}</textarea>`, f => {
+      const t = (f.get('t') || '').trim(); if (!t) { toast('Empty note — use × to delete it'); return false; }
+      if (t !== nt.text) put('notes', {...nt, text: t, updated: new Date().toISOString()}); }); }
   if (a === 'lbl') { const hid = calHidden(), n = el.dataset.v; hid.has(n) ? hid.delete(n) : hid.add(n); saveSet({calHidden: [...hid]}); }
   if (a === 'backup') openBackup();
   if (a === 'billtab') { setMtab('exp'); show('money'); setTimeout(() => $('#bills-card')?.scrollIntoView({block:'center'}), 50); }
@@ -868,12 +962,17 @@ $('#f-task').addEventListener('submit', e => {
   e.target.text.value = '';
   if (tf === 'done' || (due && due > today() && tf !== 'upcoming') || (!due && tf !== 'anytime') || (due && due <= today() && tf !== 'today')) { tf = !due ? 'anytime' : due > today() ? 'upcoming' : 'today'; render(); }
 });
+$('#f-note').addEventListener('submit', e => {
+  e.preventDefault(); const t = $('#noteBox').value.trim(); if (!t) return;
+  put('notes', {id: uid(), text: t, pinned: false, updated: new Date().toISOString()}); $('#noteBox').value = ''; toast('Note saved');
+});
+$('#n-search').addEventListener('input', renderNotes);
 $('#catSel').addEventListener('change', e => { if (e.target.value === '__new') openCats(true); });
 $('#dayType').addEventListener('change', e => { $('#evOpts').hidden = e.target.value !== 'event'; });
 $('#labelSel').addEventListener('change', e => { if (e.target.value === '__new') openLabels(); });
 $('#f-day').addEventListener('submit', e => {
   e.preventDefault(); const f = new FormData(e.target), title = f.get('title').trim(); if (!title) return;
-  if (f.get('type') === 'event') { put('events', {id: uid(), title, date: selDay, label: f.get('label'), time: f.get('time') || '', rep: f.get('rep')}); e.target.time.value = ''; e.target.rep.value = 'none'; }
+  if (f.get('type') === 'event') put('events', {id: uid(), title, date: selDay, end: '', label: f.get('label'), time: '', endTime: '', rep: 'none', note: ''});
   else put('tasks', {id: uid(), text: title, due: selDay, done: false, doneOn: null});
   e.target.title.value = '';
 });
